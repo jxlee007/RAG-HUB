@@ -4,12 +4,7 @@ import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
   integrations: [react(), tailwind()],
-  site: 'http://localhost:4321',
+  site: 'https://jxlee007.github.io/SPY',
   // Serve static assets from src/public so references like /main.js and /images/* work
-  publicDir: 'src/public',
-  vite: {
-    ssr: {
-      external: ['swup']
-    }
-  }
+  base: '/SPY/',
 });
