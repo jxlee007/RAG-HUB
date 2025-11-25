@@ -55,7 +55,7 @@ export default function CharactersModal({ open: controlledOpen, onClose } = {}) 
 
   const handleCharacterClick = (character) => {
     // Navigate to dynamic character detail page
-    const targetPage = `/character/${character.id}`;
+    const targetPage = `${import.meta.env.BASE_URL}character/${character.id}`;
 
     // Close modal first
     setOpen(false);

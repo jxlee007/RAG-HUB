@@ -15,7 +15,7 @@ export default function ParallaxZoom() {
         <div
           className="w-full h-full bg-center bg-cover opacity-90"
           style={{
-            backgroundImage: 'url("/images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")',
+            backgroundImage: `url("${import.meta.env.BASE_URL}images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")`,
           }}
         />
       </motion.div>
@@ -27,7 +27,7 @@ export default function ParallaxZoom() {
         <div
           className="w-full h-full bg-center bg-cover opacity-90"
           style={{
-            backgroundImage: 'url("/images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")',
+            backgroundImage: `url("${import.meta.env.BASE_URL}images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")`,
           }}
         />
       </div>

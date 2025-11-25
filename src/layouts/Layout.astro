@@ -8,13 +8,38 @@ export interface Props {
 const { title = "SH" } = Astro.props;
 // Import global styles so they are included on every page and processed by Astro/Tailwind
 import "../styles/global.css";
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
 <html lang="en"  >
+  <head>
+  <meta charSet="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="SHADOW OF SHADES " />
+    <title>{title}</title>
+    
+    <!-- GSAP + ScrollTrigger -->
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+    <!-- Define BASE_URL for client-side scripts -->
+    <script is:inline define:vars={{ baseUrl: base }}>
+      window.BASE_URL = baseUrl;
+    </script>
+    
+    <!-- Preload critical assets -->
+    <link rel="preload" href={`${base}images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png`} as="image" />
+  </head>
+  <body class="antialiased overflow-x-hidden ">
+
+    <div id="swup" data-swup>
+      <slot />
+    </div>
 
     <!-- Enhanced main.js script -->
-    <script src="/main.js" defer></script>
+    <script src={`${base}main.js`} defer></script>
 
     <!-- CSS custom properties for theming -->
     <style>

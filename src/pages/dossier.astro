@@ -10,7 +10,7 @@ const title = "Dossier — 1985007";
 // Transform case data for frontend consumption
 const CASES = casesData.map(caseItem => ({
   id: caseItem.id,
-  slug: caseItem.slug,
+  slug: (import.meta.env.BASE_URL + caseItem.slug).replace(/\/+/g, '/'),
   title: `${caseItem.id} • ${caseItem.title.split(': ')[1] || caseItem.title}`,
   date: new Date(caseItem.date).getFullYear().toString(),
   summary: caseItem.summary,

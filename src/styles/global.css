@@ -6,15 +6,17 @@
 .redacted-text {
     position: relative;
     display: inline-block;
-    color: transparent; /* hide text by default */
-    background: rgba(26, 26, 26, 0.85); /* dark glass patch */
+    color: transparent;
+    /* hide text by default */
+    background: rgba(26, 26, 26, 0.85);
+    /* dark glass patch */
     padding: 0 0.12em;
     border-radius: 4px;
     cursor: help;
     transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
     -webkit-backdrop-filter: blur(6px) saturate(120%);
     backdrop-filter: blur(6px) saturate(120%);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
     outline: none;
 }
 
@@ -25,7 +27,7 @@
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(0,0,0,0.12));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.12));
     mix-blend-mode: overlay;
 }
 
@@ -34,7 +36,7 @@
 .redacted-text:focus {
     background: transparent;
     color: var(--text-color);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
 /* optional class to programmatically reveal */
@@ -59,13 +61,17 @@
     --evidence-bg: rgba(255, 215, 0, 0.1);
 }
 
-
 body {
     font-family: 'Courier New', monospace;
     background: var(--primary-bg);
     color: var(--text-color);
     line-height: 1.6;
     overflow-x: hidden;
+}
+
+::selection {
+    background: var(--accent-color);
+    color: #000;
 }
 
 /* Vertical Navigation Buttons */
@@ -188,13 +194,18 @@ body {
         /* keep vertical orientation on tablet/mobile */
         writing-mode: vertical-lr;
         text-orientation: mixed;
-        padding: 1.25rem 0.75rem; /* tighter for small screens */
+        padding: 1.25rem 0.75rem;
+        /* tighter for small screens */
         min-height: 80px;
         min-width: auto;
-        border-radius: 0; /* squared corners on mobile/tablet */
-        background: rgba(255, 215, 0, 0.05); /* transparent-yellow normal bg */
-        border: 2px solid rgba(255, 215, 0, 0.6); /* yellow border */
-        color: var(--accent-color); /* yellow text */
+        border-radius: 0;
+        /* squared corners on mobile/tablet */
+        background: rgba(255, 215, 0, 0.05);
+        /* transparent-yellow normal bg */
+        border: 2px solid rgba(255, 215, 0, 0.6);
+        /* yellow border */
+        color: var(--accent-color);
+        /* yellow text */
     }
 
     /* Mobile hover: solid yellow background with black text */
@@ -205,13 +216,15 @@ body {
         transform: none;
         box-shadow: none;
     }
-    
+
     .vertical-text {
         font-size: 0.8rem;
     }
-    
-    .vertical-btn-left, .vertical-btn-right {
-        border-radius: 0; /* squared corners for left/right */
+
+    .vertical-btn-left,
+    .vertical-btn-right {
+        border-radius: 0;
+        /* squared corners for left/right */
     }
 }
 
@@ -567,44 +580,44 @@ body {
         padding: 1rem;
         gap: 1rem;
     }
-    
+
     .case-card {
         padding: 1rem;
     }
-    
+
     .pills {
         gap: 0.25rem;
     }
-    
+
     .pill {
         padding: 0.4rem 0.8rem;
         font-size: 0.8rem;
     }
-    
+
     .dossier-access {
         padding: 4rem 1rem 1rem;
     }
-    
+
     .access-panel {
         padding: 1.5rem;
     }
-    
+
     .back-btn {
         top: 1rem;
         left: 1rem;
         padding: 0.5rem 1rem;
         font-size: 0.9rem;
     }
-    
+
     .dossier-title {
         font-size: 1.8rem;
         margin-bottom: 2rem;
     }
-    
+
     .dossier-main-content {
         padding: 6rem 1rem 2rem;
     }
-    
+
     /* Hide carousel control icons on small screens (mobile) */
     .carousel-control-next-icon,
     .carousel-control-prev-icon {
@@ -745,18 +758,21 @@ body {
 /* Hero section: give images a black card behind them so they stand out */
 .hero-section img,
 .hero-section .hero-image {
-    background: #000; /* solid black behind the image */
+    background: #000;
+    /* solid black behind the image */
     display: inline-block;
-    padding: 0.5rem; /* small gutter so the black shows around the image */
+    padding: 0.5rem;
+    /* small gutter so the black shows around the image */
     border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     max-width: 90%;
     height: auto;
 }
 
 /* If an element is intentionally used as image wrapper */
 .hero-section .hero-image {
-    pointer-events: auto; /* allow interactions if needed */
+    pointer-events: auto;
+    /* allow interactions if needed */
 }
 
 /* Interactive Elements */
