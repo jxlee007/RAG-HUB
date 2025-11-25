@@ -12,8 +12,8 @@ export default function ParallaxZoom() {
         className="parallax-zoom fixed top-0 h-screen w-full flex items-center justify-center -z-10"
         style={{ scale }}
       >
-        <div 
-          className="w-full h-full bg-center bg-cover opacity-90" 
+        <div
+          className="w-full h-full bg-center bg-cover opacity-90"
           style={{
             backgroundImage: 'url("/images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")',
           }}
@@ -24,8 +24,8 @@ export default function ParallaxZoom() {
     // If framer-motion isn't available at runtime, render a static hero image
     return (
       <div className="parallax-zoom fixed top-0 h-screen w-full flex items-center justify-center -z-10">
-        <div 
-          className="w-full h-full bg-center bg-cover opacity-90" 
+        <div
+          className="w-full h-full bg-center bg-cover opacity-90"
           style={{
             backgroundImage: 'url("/images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png")',
           }}

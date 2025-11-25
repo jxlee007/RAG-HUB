@@ -1,6 +1,8 @@
 ---
 export interface Props {
   title?: string;
+  // allow slot/children in typed props to satisfy TS when Layout is used like <Layout>...</Layout>
+  children?: any;
 }
 
 const { title = "SH" } = Astro.props;
@@ -9,24 +11,7 @@ import "../styles/global.css";
 ---
 
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="SHADOW OF SHADES " />
-    <title>{title}</title>
-    
-    <!-- GSAP + ScrollTrigger -->
-    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
-    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
-    
-    <!-- Preload critical assets -->
-    <link rel="preload" href="/images/c6138875-a9c0-4dab-a7f1-66a261c7671e.png" as="image" />
-  </head>
-  <body class="antialiased overflow-x-hidden">
-    <div id="swup" data-swup>
-      <slot />
-    </div>
+<html lang="en"  >
 
     <!-- Enhanced main.js script -->
     <script src="/main.js" defer></script>
@@ -66,7 +51,7 @@ import "../styles/global.css";
     </style>
 
     <!-- Page transition overlay script -->
-    <script is:inline>
+  <script>
       // @ts-nocheck
       // Initialize page transition overlay
       document.addEventListener('DOMContentLoaded', () => {

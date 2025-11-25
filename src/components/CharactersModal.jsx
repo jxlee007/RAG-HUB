@@ -56,11 +56,11 @@ export default function CharactersModal({ open: controlledOpen, onClose } = {}) 
   const handleCharacterClick = (character) => {
     // Navigate to dynamic character detail page
     const targetPage = `/character/${character.id}`;
-    
+
     // Close modal first
     setOpen(false);
     if (typeof onClose === "function") onClose();
-    
+
     // Navigate with transition
     setTimeout(() => {
       window.location.href = targetPage;
@@ -68,14 +68,14 @@ export default function CharactersModal({ open: controlledOpen, onClose } = {}) 
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 backdrop-blur-sm"
       onClick={() => {
         setOpen(false);
         if (typeof onClose === "function") onClose();
       }}
     >
-      <div 
+      <div
         className="bg-gray-900/95 p-8 rounded-lg max-w-4xl w-full mx-4 border border-yellow-400/30 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >

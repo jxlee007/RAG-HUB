@@ -21,7 +21,7 @@ const CASES = casesData.map(caseItem => ({
 
 <Layout title={title}>
   <main class="dossier-main loading" data-swup-transition>
-    <a class="back-btn" href="/" aria-label="Back to Home">← BACK</a>
+    <a class="back-btn" href={import.meta.env.BASE_URL} aria-label="Back to Home">← BACK</a>
 
     <section class="dossier-access" aria-labelledby="dossier-heading">
       <div class="access-meta">

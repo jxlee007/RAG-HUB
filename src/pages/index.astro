@@ -16,31 +16,13 @@ const title = "SHADOW OF SHADES - A Spy Thriller Series";
     <ParallaxZoom client:load />
     
     <!-- Main hero section -->
-    <section class="hero-section relative z-10 min-h-screen">
+  <section class="hero-section relative z-10 min-h-screen">
       <!-- Top header with title that disappears on scroll -->
       <header class="fixed top-0 left-0 right-0 z-20 transition-opacity duration-500">
         <div class="max-w-4xl mx-auto p-6 text-center font-mono">
           <h1 class="text-4xl md:text-6xl font-bold text-yellow-400/90 tracking-wider">
             MAN IN ACTION
           </h1>
-        </div>
-      </header>
-
-      <!-- Vertical navigation buttons -->
-      <div class="fixed left-4 top-1/2 transform -translate-y-1/2 z-30">
-        <a 
-          href="/dossier"
-          class="vertical-btn vertical-btn-left"
-          aria-label="Open timeline"
-          data-swup-transition="slide-left"
-        >
-          <span class="vertical-text">DOSSIER</span>
-        </a>
-      </div>
-
-      <div class="fixed right-4 top-1/2 transform -translate-y-1/2 z-30">
-        <button
-          class="vertical-btn vertical-btn-right"
           aria-label="Open characters"
           onclick="window.dispatchEvent(new Event('open-characters-modal'))"
         >

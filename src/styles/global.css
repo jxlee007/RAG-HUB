@@ -59,6 +59,7 @@
     --evidence-bg: rgba(255, 215, 0, 0.1);
 }
 
+
 body {
     font-family: 'Courier New', monospace;
     background: var(--primary-bg);
@@ -739,6 +740,23 @@ body {
     font-size: 1.1rem;
     line-height: 1.8;
     margin-bottom: 2rem;
+}
+
+/* Hero section: give images a black card behind them so they stand out */
+.hero-section img,
+.hero-section .hero-image {
+    background: #000; /* solid black behind the image */
+    display: inline-block;
+    padding: 0.5rem; /* small gutter so the black shows around the image */
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    max-width: 90%;
+    height: auto;
+}
+
+/* If an element is intentionally used as image wrapper */
+.hero-section .hero-image {
+    pointer-events: auto; /* allow interactions if needed */
 }
 
 /* Interactive Elements */

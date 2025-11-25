@@ -2,8 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import type { Case, Evidence, Connection } from '../../types/index';
 
-// Import JSON with proper typing
-const casesData: Case[] = await import('../../data/cases.json').then(m => m.default);
+// Import JSON with proper typing; use a loose import then assert the type
+const _casesImport: any = await import('../../data/cases.json');
+const casesData: Case[] = _casesImport?.default ?? _casesImport;
 
 // Find the specific case. Be tolerant of IDs like '01a' or '01-01' in the data
 const caseData = casesData.find(c => c.id === '01' || String(c.id).startsWith('01'));
@@ -16,7 +17,7 @@ const title = `${caseData.title} - Shadow Protocol`;
 
 <Layout title={title}>
   <main id="main-content" class="case-detail min-h-screen">
-    <a class="back-btn" href="/dossier" aria-label="Back to Dossier">← BACK TO DOSSIER</a>
+    <a class="back-btn" href={`${import.meta.env.BASE_URL}dossier`} aria-label="Back to Dossier">← BACK TO DOSSIER</a>
     
     <div class="case-content max-w-4xl mx-auto p-8 pt-20">
       <div class="case-header text-center mb-12">        
