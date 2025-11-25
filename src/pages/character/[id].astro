@@ -18,6 +18,12 @@ interface Props {
 
 const { character }: Props = Astro.props;
 const title = `${character.name} - Shadow Protocol`;
+
+const imageUrl = character.image 
+  ? (import.meta.env.BASE_URL === '/' 
+      ? character.image 
+      : `${import.meta.env.BASE_URL}${character.image.replace(/^\//, '')}`)
+  : '';
 ---
 
 <Layout title={title}>
@@ -26,12 +32,15 @@ const title = `${character.name} - Shadow Protocol`;
     
     <div class="character-content max-w-4xl mx-auto p-8 pt-20">
       <div class="character-header text-center mb-12">
-        <div class="character-ascii font-mono text-yellow-400 mb-6">
-          <div class="text-6xl leading-tight">
-            {character.face.map((line: string) => (
-              <div>{line}</div>
-            ))}
+        <div class="character-visual-container relative inline-block mb-6 group" data-image={imageUrl}>
+          <div class="character-ascii font-mono text-yellow-400 relative z-0">
+            <div class="text-6xl leading-tight">
+              {character.face.map((line: string) => (
+                <div>{line}</div>
+              ))}
+            </div>
           </div>
+          <div class="pixel-grid absolute inset-0 z-10 pointer-events-none" style="display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr);"></div>
         </div>
         
         <h1 class="text-4xl font-bold text-yellow-400 mb-4">{character.name}</h1>
@@ -158,6 +167,67 @@ const title = `${character.name} - Shadow Protocol`;
       </div>
     </div>
   </main>
+  <script>
+    import gsap from 'gsap';
+
+    const containers = document.querySelectorAll('.character-visual-container');
+
+    containers.forEach(container => {
+      const grid = container.querySelector('.pixel-grid');
+      const imageUrl = container.dataset.image;
+      if (!imageUrl || !grid) return;
+
+      const cols = 10;
+      const rows = 10;
+      const cells = [];
+
+      // Create grid cells
+      for (let i = 0; i < cols * rows; i++) {
+        const div = document.createElement('div');
+        div.style.backgroundImage = `url(${imageUrl})`;
+        div.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        
+        const xPos = (col / (cols - 1)) * 100;
+        const yPos = (row / (rows - 1)) * 100;
+        
+        div.style.backgroundPosition = `${xPos}% ${yPos}%`;
+        div.style.opacity = '0';
+        div.style.width = '100%';
+        div.style.height = '100%';
+        
+        grid.appendChild(div);
+        cells.push(div);
+      }
+
+      // Hover effects
+      container.addEventListener('mouseenter', () => {
+        gsap.to(cells, {
+          opacity: 1,
+          duration: 0.5,
+          stagger: {
+            amount: 0.5,
+            grid: [rows, cols],
+            from: "random"
+          }
+        });
+      });
+
+      container.addEventListener('mouseleave', () => {
+        gsap.to(cells, {
+          opacity: 0,
+          duration: 0.5,
+          stagger: {
+            amount: 0.3,
+            grid: [rows, cols],
+            from: "random"
+          }
+        });
+      });
+    });
+  </script>
 </Layout>
 
 <style>
