@@ -128,3 +128,39 @@ One Shared Table (rag_hub_vectors): In V1, the table name was hardcoded. You mig
 The Batching Loop (range(0, total, 50)): V1 had texts[:50], which silently deleted 90% of a long PDF. We fix this by looping through all chunks, but sending them to the database in batches of 50. Why 50? Because Google's free-tier embedding API will block you if you send 500 chunks in a single network request. Batching keeps us under the rate limit.
 
 add_documents vs add_texts: V1 used add_texts(), which strips away all metadata. We use add_documents() so that the {"page": 5, "session_id": "xyz"} metadata we built in Brick 1 actually gets saved into the database.
+
+
+ src/retriever.py
+ — Brick 1 : The Hybrid Retriever (Vector + BM25).
+
+ Key logic of this brick:
+filter={"session_id": session_id}: This is the payoff for Brick 1 of ingestion.︅ By filtering at the database level,‪ we guarantee that if a user uploads "Contract A", they will never receive answers from "Contract B", even though both are stored in the exact same Astra DB table.⁭
+k=10: Notice we are asking for the top 10 chunks from both search methods,⁢ not the final 3.︆ Why? Because the next step (the Reranker) needs a bigger pool of candidates to evaluate and re-sort.︅
+weights=[0.5, 0.5]: We are telling LangChain to trust the semantic meaning (vectors) and the exact keywords (BM25) equally.
+Your Turn (Architecture Check):
+Look closely at this line: bm25_retriever = BM25Retriever.from_documents(chunks).︆
+BM25 requires the raw text chunks to be passed into memory every single time a user asks a question.⁯
+In a massive enterprise system with millions of documents,‭ loading all chunks into RAM for every query would destroy our Scalability.︌ But for our Streamlit demo,‬ we need this chunks list to be available when the user types a question.⁠
+
+where do you think we should store this chunks list while the user is interacting with the Streamlit app,⁣ so that src/retriever.py can access it at a later time?︄ (Hint: Think about how Streamlit remembers things between button clicks).︅
+in DB or maybe in cache
+
+Thinking completed
+Spot on. "Cache" is exactly the right architectural instinct.‭
+But in Streamlit specifically,⁤ the tool we use to remember things between button clicks is called st.session_state.
+The Key Logic:
+Streamlit is weird: every time you type a message or click a button,⁠ it reruns the entire app.py script from top to bottom.⁢ If we just create a normal Python variable like chunks = [...], it gets deleted on every single rerun.⁪
+st.session_state is a special dictionary that lives in the server's memory.⁣ It survives the reruns.⁠ So, in app.py, we'll do something like:
+st.session_state.chunks = final_chunks
+Then, when the user asks a question,⁯ app.py can pass st.session_state.chunks into our get_hybrid_retriever() function so BM25 has the text it needs.︂
+
+
+in session state to were memory storage is ??
+a persistent dictionary exactly! st.session_state is Streamlit's built-in memory storage.⁠
+
+# — Brick 2: FlashRank Reranker
+Key logic of this brick:
+Ranker(): FlashRank is a "cross-encoder" model. It's much slower than vector embeddings,﻿ but 100x more accurate.︆ Because we only run it on 10 chunks (not thousands), it takes about 50ms on a standard CPU and costs zero application programming interface tokens.⁣
+The passages format: FlashRank requires a very specific list of dictionaries containing id, text, and meta. Notice how we put our LangChain metadata (the page number and session_id from Brick 1 of ingestion) inside the meta key. This ensures the page numbers survive the reranking process.︉
+reranker.rerank(query, passages): This is where the magic occurs.︃ It reads the user's exact query next to every single chunk,⁮ and assigns a highly accurate relevance score.︇
+Rebuilding Document objects: We take the top 3 results and wrap them back into LangChain Document objects. This is crucial because the next step (the LLM generation) expects standard LangChain Document objects to format the final prompt.⁭
