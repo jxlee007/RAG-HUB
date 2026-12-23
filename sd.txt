@@ -164,3 +164,31 @@ Ranker(): FlashRank is a "cross-encoder" model. It's much slower than vector emb
 The passages format: FlashRank requires a very specific list of dictionaries containing id, text, and meta. Notice how we put our LangChain metadata (the page number and session_id from Brick 1 of ingestion) inside the meta key. This ensures the page numbers survive the reranking process.︉
 reranker.rerank(query, passages): This is where the magic occurs.︃ It reads the user's exact query next to every single chunk,⁮ and assigns a highly accurate relevance score.︇
 Rebuilding Document objects: We take the top 3 results and wrap them back into LangChain Document objects. This is crucial because the next step (the LLM generation) expects standard LangChain Document objects to format the final prompt.⁭
+
+src/chain.py: 
+
+# Brick 1: 
+Query Rewriting (Conversational Memory).
+
+Key logic of this brick:
+chat_history[-8:]: We slice the history to keep only the last 8 messages (which equals 4 conversational turns). This prevents the prompt from growing infinitely large and costing extra tokens on every single question.
+The System Prompt: It explicitly tells the LLM not to answer the question, but only to rewrite it. This is a common pitfall; if you don't specify this, the LLM might try to answer the follow-up right here, wasting a turn.
+rewrite_chain.invoke(...): We pass the formatted history and the raw query into the LLM, and it returns a clean, standalone question that is perfectly optimized for our Hybrid Retriever.
+
+— Brick 2: 
+Structured Pydantic Output with Guardrails
+
+Key logic of this brick:
+class RAGResponse(BaseModel): This is the contract.︃ We are telling the LLM: "You are no longer a chatbot. You are a data API. You must return exactly these three fields.︎" This eliminates the need for messy Regex parsing later.
+with_structured_output(RAGResponse): This LangChain method automatically handles the complex JSON schema conversion for Gemini.︎ It ensures the output is always valid JSON that matches our model.﻿
+The Guardrail: The system prompt expressly instructs the model to fail gracefully ("Not found...") if the context is missing.‭ This prevents the "confident hallucination" problem where the LLM makes up an answer just to be helpful.‍
+{context}: This is where we will inject the text from our top 3 reranked chunks (which we'll format with page numbers in the next step).​
+
+
+src/pipeline.py
+ Master Orchestrator — the "baseplate" that snaps all our previous bricks together.︃
+
+Key logic of this brick:
+The Single Entry Point: By wrapping all 5 steps into run_rag_pipeline(), your future app.py becomes incredibly simple.︌ It just calls this function and unpacks the RAGResponse.
+Step 4 (The Citation Trick): Notice how we format the context_str. We literally type out --- Source: Page 5 --- right above the text.⁡ Gemini is smart,︌ but if we don't expressly put the page numbers in the text it reads,︆ it won't know which page the answer came from to fill out the page_citations list in our Pydantic model.⁫
+standalone_query vs query: We pass the rewritten query to the retriever and the generator,​ not the original raw query.⁤ This ensures the database search and the LLM both understand the full context of the conversation.⁠
