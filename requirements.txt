@@ -1,0 +1,31 @@
+# Core AI and Framework
+langchain                   # Framework for building LLM-powered apps
+langchain-core              # Core abstractions and runnable interfaces 
+langchain-community         # Community-maintained integrations 
+langchain-google-genai      # LangChain integration for Google Gemini models and embeddings
+google-generativeai         # Official Google SDK for Gemini API access
+langchain-classic           # Legacy LangChain chains and utilities
+langchain-text-splitters    # Utilities for chunking documents into smaller segments
+
+langgraph                   # Framework for building stateful, multi-step AI agent workflows
+
+# Database
+cassio                      # Integrates Apache Cassandra / Astra DB with generative AI workloads
+datasets                    # Hugging Face library for loading and managing datasets
+typing-extensions           # Backports of newer Python typing features
+
+# Document Processing
+pymupdf                     # High-performance PDF parsing and text extraction 
+                            # (replaces PyPDF2)
+
+rank-bm25                   # BM25 lexical keyword search for hybrid retrieval
+                            # BM25 catches those exact words
+
+flashrank                   # Lightweight, fast reranker for search results
+                            # FlashRank removes the noisy,︇ irrelevant chunks so the LLM does not get confused.
+
+pydantic                    # Data validation and schema definition using Python type hints
+
+# Environment and UI
+python-dotenv               # Loads environment variables from a .env file
+streamlit                   # Framework for building interactive web UIs in Python
