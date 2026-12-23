@@ -84,3 +84,47 @@ To answer this why I will answer it as to reduce hallucinations from the I model
 Thinking completed
 Spot on. Reducing hallucinations is the exact correct answer for the "Why."
 If they push you on the "How," just make sure you mention why pure vector search fails in the first place: it misses exact keywords (like "Section 4.2(a)"), which leads the LLM to guess.‌ BM25 catches those exact words,‎ and FlashRank removes the noisy,︇ irrelevant chunks so the LLM does not get confused.​
+
+
+Brick 1 of src/ingestion.py 
+— Part 1: Extract text page-by-page with PyMuPDF and attach metadata.︈
+
+Key logic of this brick:
+
+fitz.open(stream=...) — PyMuPDF reads raw bytes directly from Streamlit's UploadedFile.⁭ No need to save to disk.⁯
+
+enumerate(pdf, start=1) — gives us the page number automatically (1-indexed, which is what humans expect in citations).‍
+
+Document(page_content=..., metadata=...) — LangChain's standard container.︉ The metadata dict travels with the text through every future step (splitting, embedding, storing, retrieving). This is how we later know "this answer came from page 7".
+
+session_id in metadata — this is the multi-tenant isolation.︌ When we query later,⁠ we filter by session_id so PDF-A's data never bleeds into PDF-B's answers.︇
+
+text.strip() check — skips blank pages (covers, separators) so we do not waste embeddings on empty content.‍
+
+Why this matters for the architecture:
+Without page in metadata → no citations possible (V1's flaw).
+Without session_id in metadata → cross-PDF contamination (V1's flaw).
+This one brick fixes both.‭
+
+# — Brick 2: Recursive Splitting
+
+Key logic of this brick:
+separators=["\n\n", "\n", ". ", " "] — This is the "recursive" part. It first tries to split at paragraph breaks (\n\n).‪ If a paragraph is still too big (>800 chars), it falls back to line breaks (\n),‪ then sentences (.),​ and finally words ().‌ This guarantees we never slice a sentence in the middle,‪ preserving the LLM's context.‪
+split_documents(documents) — Notice we use split_documents,‍ not split_text.⁤ split_documents is smart: it takes the metadata dictionary we built in Brick 1 ({"page": 5, "session_id": "xyz"}) and copies it to every single new chunk it creates.︆
+
+Why this matters for the architecture:
+If we used V1's CharacterTextSplitter(separator="\n"),‎ a chunk might end with "The total revenue for Q3 was" and the next chunk starts with "$4.2 million." 
+The LLM would never see them together.
+ Recursive splitting prevents this. 
+And because metadata is preserved, when we retrieve that chunk later, we still know it came from Page 5.
+
+# — Brick 3: Batch Insertion into Astra DB
+
+
+Key logic of this brick:
+
+One Shared Table (rag_hub_vectors): In V1, the table name was hardcoded. You might think we should create a new table for every uploaded PDF (e.g., table_name=f"pdf_{session_id}"). Don't. Cassandra tables are heavy to create. Instead, we use one table and rely on the session_id in the metadata (from Brick 1) to filter results later. This is how multi-tenant isolation actually works in vector DBs.
+
+The Batching Loop (range(0, total, 50)): V1 had texts[:50], which silently deleted 90% of a long PDF. We fix this by looping through all chunks, but sending them to the database in batches of 50. Why 50? Because Google's free-tier embedding API will block you if you send 500 chunks in a single network request. Batching keeps us under the rate limit.
+
+add_documents vs add_texts: V1 used add_texts(), which strips away all metadata. We use add_documents() so that the {"page": 5, "session_id": "xyz"} metadata we built in Brick 1 actually gets saved into the database.
