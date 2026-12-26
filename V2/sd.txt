@@ -192,3 +192,38 @@ Key logic of this brick:
 The Single Entry Point: By wrapping all 5 steps into run_rag_pipeline(), your future app.py becomes incredibly simple.︌ It just calls this function and unpacks the RAGResponse.
 Step 4 (The Citation Trick): Notice how we format the context_str. We literally type out --- Source: Page 5 --- right above the text.⁡ Gemini is smart,︌ but if we don't expressly put the page numbers in the text it reads,︆ it won't know which page the answer came from to fill out the page_citations list in our Pydantic model.⁫
 standalone_query vs query: We pass the rewritten query to the retriever and the generator,​ not the original raw query.⁤ This ensures the database search and the LLM both understand the full context of the conversation.⁠
+
+
+Brick 1 of app.py: The Sidebar and PDF Ingestion
+
+Key logic of this brick:
+uuid.uuid4(): We generate a random session_id every time a new PDF is uploaded.⁫ This guarantees multi-tenant isolation in Astra DB.︎
+
+"vector_store" not in st.session_state: This keeps the app from re-processing and re-uploading the exact same PDF each time the user asks a new chat question.﻿
+
+The Session State Save: We expressly save vector_store, chunks, and session_id so the chat interface can pass them into our run_rag_pipeline() function.
+
+
+
+# — Brick 2: The Chat Interface & Structured Display
+
+Key logic of this brick:
+st.progress(...): We use the confidence_score from our Pydantic model to render a visual progress bar.‪ If the LLM is unsure (e.g., 0.2), the user instantly sees a red/low bar before even reading the text.︄
+set(response.page_citations): The LLM might return [5, 5, 7]. We use Python's set() to remove duplicates,︈ sort them, and format them cleanly as "Page 5, Page 7".
+Separation of Concerns: Look at the with st.spinner(...) block. There is zero retrieval logic here.⁮ We just call run_rag_pipeline() and unpack the resulting response object. This is the exact definition of Maintainability (Checklist Item 2).
+
+
+ Brick 3 of app.py — Expandable Source Snippets (the "Show Your Work" feature).
+
+ Key logic of this brick:
+st.session_state.chunks: We reuse the chunks saved during ingestion (Brick 1 of app.py). This is why saving them to session state was critical — now we can filter them by page number without striking Astra DB again.︉
+chunks_by_page grouping: The LLM might cite Page 5 three times (from three different chunks).︋ We group them so the user sees one expandable section per page,︄ not three duplicates.‬
+st.expander(): Streamlit's built-in collapsible widget.︊ Keeps the UI clean — sources are hidden by default,︂ but one click reveals the evidence.﻿
+Truncation ([:500]): Stops the UI from becoming a wall of text.︋ Users can see the gist;‎ if they need more,⁬ they can check the PDF.⁪
+
+ Brick 4 of app.py — Langfuse Observability (The "X-Ray Machine").
+
+ Key logic of this brick:
+LangfuseCallbackHandler(): This is a special LangChain object.︇ When you pass it into your pipeline,‌ it acts like a "wiretap." It silently listens to every LLM call,︋ every database query,⁮ and every reranking step,‎ and sends that data to the Langfuse cloud dashboard.⁠
+Zero Code Bloat: Notice how we didn't have to rewrite our src/ logic to add print statements or manual timers.‌ LangChain's callback system handles the telemetry automatically.‪
+st.session_state: We save the handler in session state so we don't re-initialize the connection on every single button click.︄

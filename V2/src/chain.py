@@ -5,7 +5,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 # src/chain.py — Brick 2: Structured Pydantic Output with Guardrails
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from langchain_core.prompts import ChatPromptTemplate
 from typing import List
 
@@ -17,17 +17,30 @@ class RAGResponse(BaseModel):
     No more free-text rambling.
     """
     answer: str = Field(description="The answer based ONLY on the provided context.")
-    page_citations: List[int] = Field(description="List of unique page numbers used to generate the answer.")
-    confidence_score: float = Field(description="A score between 0.0 and 1.0 indicating confidence.")
+    confidence_score: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="A score between 0.0 and 1.0 indicating confidence.",
+    )
+    page_citations: List[int] = Field(
+        default_factory=list,
+        description="Unique page numbers (each listed ONCE, never repeated, at most 3) used to generate the answer.",
+    )
+
+    @field_validator("page_citations", mode="after")
+    @classmethod
+    def deduplicate_pages(cls, pages: List[int]) -> List[int]:
+        return list(dict.fromkeys(pages))
 
 
 # B1
-def rewrite_query(query: str, chat_history: list, llm) -> str:
+def rewrite_query(query: str, chat_history: list, llm, callbacks=None) -> str:
     """
     Rewrites a follow-up question to be standalone, using the last 4 turns of chat history.
     Example: "What about their Q3 revenue?" -> "What was the Q3 revenue in the uploaded document?"
     """
-    
+
     # If there is no history, the query is already standalone
     if not chat_history:
         return query
@@ -50,8 +63,11 @@ def rewrite_query(query: str, chat_history: list, llm) -> str:
     rewrite_chain = rewrite_prompt | llm | StrOutputParser()
 
     # Invoke the chain and clean up the result
-    standalone_query = rewrite_chain.invoke({"history": history_str, "query": query})
-    
+    standalone_query = rewrite_chain.invoke(
+        {"history": history_str, "query": query},
+        config={"callbacks": callbacks},
+    )
+
     return standalone_query.strip()
 
 
@@ -66,8 +82,10 @@ def build_generation_chain(llm):
         ("system", 
          "You are a strict research assistant. Answer the user's question using ONLY the provided context.\n"
          "CRITICAL RULE: If the answer is not explicitly in the context, you MUST set the 'answer' field to: "
-         "'Not found in the provided document' and set 'confidence_score' to 0.0.\n"
-         "Do not use outside knowledge. Do not hallucinate. Extract page numbers from the context headers."),
+         "'Not found in the provided document', set 'confidence_score' to 0.0, and set 'page_citations' to [].\n"
+         "Do not use outside knowledge. Do not hallucinate.\n"
+         "Extract page numbers from the context headers. List each unique page number AT MOST ONCE in "
+         "'page_citations' (never repeat the same number, maximum 3 entries)."),
         ("human", 
          "Context:\n{context}\n\n"
          "User Question: {query}\n\n"

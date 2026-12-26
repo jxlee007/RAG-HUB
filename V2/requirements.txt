@@ -1,0 +1,29 @@
+# Core Orchestration & Modern LangChain
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-google-genai>=2.0.0
+langchain-text-splitters>=0.3.0
+langgraph>=0.2.0
+
+# High-Speed PDF Parsing & Metadata Extraction
+pymupdf>=1.24.0
+
+# Hybrid Retrieval & Local CPU Reranking
+rank-bm25>=0.2.2
+flashrank>=0.2.9
+tokenizers<1.0.0
+
+# Vector Database & Structured Outputs
+cassio>=0.1.10
+pydantic>=2.9.0
+
+# Production Observability & Automated Eval Pipeline
+langfuse>=2.50.0
+ragas>=0.2.0
+datasets>=3.0.0
+pytest>=8.3.0
+
+# UI & Environment
+streamlit>=1.39.0
+python-dotenv>=1.0.1

@@ -76,3 +76,13 @@ Locked V2 Scope & Milestones
 	• Run RAGAS + pytest via GitHub Actions and publish the V1 vs. V2 benchmark table in your README.
 Once Milestone 3 is green and pushed to GitHub, V2 is officially done and ready to show Jeavio.
 Ready to start Milestone 1? Tell me if you want the exact folder tree and code for src/ingestion.py and src/retriever.py next.
+
+## V1 vs V2 Benchmark Results
+
+| Metric | V1 Score | V2 (20p, before dedup) | V2 (20p, after dedup) | V2 (119p, before dedup) | V2 (119p, after dedup) |
+|--------|----------|------------------------|-----------------------|-------------------------|------------------------|
+| Faithfulness | TBD | 0.7778 | **0.8333** (+5.6%) | 0.8796 | **0.9474** (+6.8%) |
+| Answer Relevancy | TBD | 0.5738 | **0.6193** (+4.6%) | N/A *(pre-`strictness=1`)* | **0.7345** |
+| Context Precision | TBD | 0.6481 | **0.6481** | 0.6667 | **0.6623** |
+
+_Evaluated against `Cracking the Coding Interview.pdf` using `gemini-3.5-flash-lite` + `gemini-embedding-001` via RAGAS (`AnswerRelevancy(strictness=1)`)._
